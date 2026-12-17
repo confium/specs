@@ -1,5 +1,7 @@
 = Specification 54 — Threshold ElGamal over P-256
 :product: threshold
+:status: accepted
+:implementation: shipped
 Ribose Inc. <open.source@ribose.com>
 :sectnums:
 :toc:
@@ -44,4 +46,3 @@ The encryptor and decryptor derive the same shared secret because
 == Implementation source
 
 * Crate: `confium-tc-elgamal-p256`
-* Engineering doc: `TODO.roadmap/31-threshold-encryption.md`
