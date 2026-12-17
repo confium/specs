@@ -1,0 +1,61 @@
+= SIGNATIF verification
+:product: verify
+:audience: security-engineer, auditor, developer
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft.** Reference implementation: `crates/confium-signatif`.
+
+== Motivation
+
+SIGNATIF (Sealed Interoperable Graduated Non-repudiable Anchored Trust Infrastructure Framework) defines what a trusted artifact is and how a relying party decides whether to accept it. Confium implements the framework in `confium-signatif` with one deep-verification entry point shared by every surface.
+
+== Scope
+
+* Trusted artifacts: a canonical payload hash plus dimension-tagged co-signature blocks
+* Trust graph: the delegation DAG and path finding
+* Trust-anchor bundles and the multi-dimensional scope lattice
+* Ordered hard/soft check pipeline, coverage report and acceptance policy
+* Revocation: signed CRLs, hash bindings, transitive propagation
+* The verification interface: `Fleet`, `VerifyOptions`, `Verdict`, `verify_trusted_artifact`
+
+== Out of scope
+
+* Transport adapters (WASM, HTTP, CLI, Python, Ruby) — see link:61-wasm-verifier.adoc[] and link:62-http-verify.adoc[]
+* Threshold protocol mechanics — see link:22-threshold-session.adoc[]
+
+== Specification
+
+=== Trusted artifacts
+
+A `TrustedArtifact` is a canonical payload hash plus one or more dimension-tagged `CoSignatureBlock`s. Signature encodings include JCS, COSE and JWS.
+
+=== Trust graph and scope
+
+The trust graph is a delegation DAG of authority nodes; path finding enumerates every valid verification path from an anchor root to a co-signer. A delegation may only narrow the scopes it inherits (monotonic narrowing over the scope lattice).
+
+=== Verification pipeline
+
+`verify_trusted_artifact(&artifact, &bundle, &graph, &registry, &options)` runs the ordered hard/soft check pipeline and returns a `Verdict` (accept plus coverage report and classification):
+
+. Payload integrity: the canonical payload hash matches the co-signature blocks.
+. Signature validity: checked with the algorithms selected by `Fleet` (Ed25519, ECDSA-P256; behind the `pqc` feature ML-DSA-44/65/87 and SLH-DSA-SHAKE-128s; without the feature PQC entries refuse explicitly with `UnsupportedAlgorithm`).
+. Trust paths: valid path from an anchor root, scope monotonicity.
+. Coverage and classification: `CoverageReport` plus `AcceptancePolicy`.
+. Revocation: CRL view input (the default `verify_trusted_artifact` path uses `NoRevocations`).
+. Transparency: optional inclusion proofs when enabled in `VerifyOptions`.
+
+All verification is offline-capable against a trust-anchor bundle.
+
+== Security considerations
+
+* Verification is fail-closed: an unsupported algorithm refuses explicitly, never a silent skip.
+* Revocation checks require a `CrlView`; the default path uses `NoRevocations` and the policy layer must account for that.
+* Signature verification against standard encodings needs no format change for PQC (ML-DSA-44/65/87, SLH-DSA-SHAKE-128s).
+
+== References
+
+* Confium source: `crates/confium-signatif`
+* link:90-security-model.adoc[Security model]

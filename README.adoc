@@ -24,7 +24,7 @@ site renders every spec at https://www.confium.org/specs/.
 
 == Specification documents
 
-40 numbered specifications plus the product index, one file per spec under `specs/`.
+49 numbered specifications plus the product index, one file per spec under `specs/`.
 Grouped by product (the primary framing; the Mode 1/2/3 deployment-mode
 terminology is retained as historical context inside the specs).
 
@@ -56,6 +56,14 @@ terminology is retained as historical context inside the specs).
 * link:specs/70-cmp20.adoc[CMP20 Threshold ECDSA]
 * link:specs/71-gg18.adoc[GG18 Threshold ECDSA]
 * link:specs/72-frost-ed25519.adoc[FROST over Ed25519]
+* link:specs/53-hybrid-kem.adoc[Hybrid KEM combiners]
+* link:specs/73-frost-ed448.adoc[FROST over Ed448]
+* link:specs/74-threshold-ml-dsa.adoc[Threshold ML-DSA (FIPS 204)]
+* link:specs/75-threshold-ml-kem.adoc[Threshold ML-KEM (FIPS 203)]
+* link:specs/76-threshold-slh-dsa.adoc[Threshold SLH-DSA (FIPS 205)]
+* link:specs/77-threshold-mayo.adoc[Threshold MAYO (NIST Round 3)]
+* link:specs/78-threshold-rsa.adoc[Shoup threshold RSA]
+* link:specs/79-threshold-ecdh.adoc[Threshold ECDH]
 
 === Transparency
 
@@ -90,6 +98,7 @@ terminology is retained as historical context inside the specs).
 
 === Verify
 
+* link:specs/64-signatif-verification.adoc[SIGNATIF verification]
 * link:specs/61-wasm-verifier.adoc[WASM Verifier]
 * link:specs/62-http-verify.adoc[HTTP Verification Service]
 * link:specs/63-bindings-matrix.adoc[Bindings Parity Matrix]

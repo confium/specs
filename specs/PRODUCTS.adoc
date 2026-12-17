@@ -7,7 +7,7 @@ Confium is organized into 6 products. This index lists every spec under its prim
 
 == Threshold
 
-T-of-N distributed signing — CMP20, GG18, FROST, MuSig, BLS.
+T-of-N distributed signing — CMP20, GG18, FROST, ML-DSA, ML-KEM, SLH-DSA, MAYO, RSA, ECDH, hybrid KEM, BLS.
 
 * link:22-threshold-session.adoc[Threshold Session] — session lifecycle, party registry, message dispatch
 * link:23-async-coordinator.adoc[Async Coordinator] — multi-round orchestration service
@@ -17,6 +17,14 @@ T-of-N distributed signing — CMP20, GG18, FROST, MuSig, BLS.
 * link:70-cmp20.adoc[CMP20 Threshold ECDSA] *(draft)* — 3-round ECDSA with Paillier MtA
 * link:71-gg18.adoc[GG18 Threshold ECDSA] *(draft)* — 4-round ECDSA (legacy; prefer CMP20)
 * link:72-frost-ed25519.adoc[FROST over Ed25519] *(draft)* — 2-round threshold EdDSA
+* link:73-frost-ed448.adoc[FROST over Ed448] *(draft)* — 3-round threshold EdDSA over Ed448
+* link:74-threshold-ml-dsa.adoc[Threshold ML-DSA] *(draft)* — FIPS 204 threshold signing (dealer, TALUS one-round, dealer-less DKG)
+* link:75-threshold-ml-kem.adoc[Threshold ML-KEM] *(draft)* — FIPS 203 threshold decapsulation (control + MPC-over-FO)
+* link:76-threshold-slh-dsa.adoc[Threshold SLH-DSA] *(draft)* — FIPS 205 threshold signing (all 12 sets; threshold-PRF)
+* link:77-threshold-mayo.adoc[Threshold MAYO] *(draft)* — NIST Round 3 multivariate threshold signing
+* link:78-threshold-rsa.adoc[Shoup threshold RSA] *(draft)* — threshold RSA-2048/3072/4096
+* link:79-threshold-ecdh.adoc[Threshold ECDH] *(draft)* — X25519, X448, P-256, P-384, brainpoolP512r1
+* link:53-hybrid-kem.adoc[Hybrid KEM combiners] *(draft)* — CFRG concrete hybrid KEM instances
 
 == Transparency
 
@@ -58,6 +66,7 @@ Privacy-preserving cryptographic primitives.
 
 Verification surface across languages and environments.
 
+* link:64-signatif-verification.adoc[SIGNATIF verification] *(draft)* — trust graph, scope lattice, coverage pipeline, verdict
 * link:61-wasm-verifier.adoc[WASM Verifier] *(draft)* — `@confium/confium-wasm` browser/Node/edge
 * link:62-http-verify.adoc[HTTP Verification Service] *(draft)* — `confium-verify-server`
 * link:63-bindings-matrix.adoc[Bindings Parity Matrix] *(draft)* — feature coverage per language

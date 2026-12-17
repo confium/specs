@@ -1,0 +1,62 @@
+= Threshold ML-KEM (FIPS 203)
+:product: threshold
+:audience: security-engineer, cryptographer
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft — research crate.** Reference implementation: `crates/confium-tc-ml-kem`. No production claim.
+
+== Motivation
+
+ML-KEM (FIPS 203) is the NIST post-quantum KEM; ML-KEM-768 and ML-KEM-1024 are the PQ components of the RNP 0.19 hybrid KEMs. Threshold ML-KEM gives a quorum control over decapsulation while every output is the standard 32-byte FIPS 203 shared secret.
+
+== Scope
+
+* ML-KEM-512, ML-KEM-768 and ML-KEM-1024 from one parameterised implementation
+* Control-grade dealer sharing: Shamir sharing of the decapsulation seed, T-of-N controlled decapsulation
+* Computation-grade MPC-over-FO decapsulation with SPDZ GF(2^64) active MACs
+* Dealer-less Module-LWE Feldman VSS DKG
+
+== Out of scope
+
+* Hybrid KEM composition — see link:53-hybrid-kem.adoc[]
+* Threshold ECDH for the hybrid traditional components — see link:79-threshold-ecdh.adoc[]
+
+== Specification
+
+=== Registered schemes
+
+|===
+|Name |Kind |Produces
+|`Threshold-ML-KEM-512` |Kem |32-byte shared secret
+|`Threshold-ML-KEM-512-DEALER` |Dkg |per-party share + encapsulation key
+|`Threshold-ML-KEM-768` |Kem |32-byte shared secret
+|`Threshold-ML-KEM-768-DEALER` |Dkg |per-party share + encapsulation key
+|`Threshold-ML-KEM-1024` |Kem |32-byte shared secret
+|`Threshold-ML-KEM-1024-DEALER` |Dkg |per-party share + encapsulation key
+|===
+
+=== Control-grade layer
+
+The dealer Shamir-splits the decapsulation seed: shares are committed with SHAKE256 self-commitments over a digested commitment list, cross-verified at combine time. The combiner verifies T shares, reconstructs the seed, runs standard FIPS 203 decapsulation, and zeroizes. Any FIPS 203 encryptor interoperates; implicit rejection is inherited unchanged.
+
+=== Computation-grade MPC-over-FO layer
+
+End-to-end MPC over the Fujisaki-Okamoto transform (`mpc_fo_decaps`, `mpc_fo`, `mpc_keccak`, `mpc_circuits`): the derivation, re-encryption check and implicit-rejection select all run over secret-shared state, with SPDZ GF(2^64) active MACs (2^-64 soundness). Outputs are byte-identical to the standard decapsulation for valid and tampered ciphertexts.
+
+=== Dealer-less DKG
+
+Module-LWE Feldman VSS removes the dealer: parties jointly derive the seed contribution, deal Shamir shares and verify them algebraically with identifiable abort.
+
+== Security considerations
+
+* Research grade — not audited; no production claim.
+* Control-grade decapsulation reconstructs the seed in the combiner; computation-grade keeps it secret-shared.
+* The SPDZ MAC gives active security against malicious participants.
+
+== References
+
+* NIST, *FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard* (2024).
+* Confium source: `crates/confium-tc-ml-kem`

@@ -1,0 +1,57 @@
+= Hybrid KEM combiners
+:product: threshold
+:audience: security-engineer, cryptographer
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft.** Reference implementation: `crates/confium-hybrid-kem`.
+
+== Motivation
+
+A post-quantum migration cannot rely on the new schemes alone. CFRG hybrid KEM combiners pair a post-quantum KEM with a traditional one so the shared secret is safe if either component holds. Confium implements the CG framework of draft-irtf-cfrg-hybrid-kems.
+
+== Scope
+
+* Concrete instances of draft-irtf-cfrg-concrete-hybrid-kems
+* ML-KEM-768 + X25519 (identical to X-Wing), ML-KEM-768 + P-256, ML-KEM-1024 + P-384, ML-KEM-1024 + P-521 (Confium extension)
+* The draft's combiner and IANA labels; no ad-hoc concatenation
+
+== Out of scope
+
+* Threshold composition of the hybrid KEM — see link:79-threshold-ecdh.adoc[] and link:75-threshold-ml-kem.adoc[]
+
+== Specification
+
+=== Combiner
+
+The shared secret of every instance is the draft combiner:
+
+----
+ss_H = SHA3-256(ss_PQ || ss_T || ct_T || ek_T || label)
+----
+
+The hybrid key pair derives from a single 32-byte seed via SHAKE256. The hybrid ciphertext is `concat(ct_PQ, ct_T)` and the hybrid encapsulation key `concat(ek_PQ, ek_T)` in (PQ, T) order. Each instance uses its registered label from the draft's IANA table.
+
+=== Instances
+
+|===
+|Type |Components |Label
+|MlKem768X25519 |ML-KEM-768 + Curve25519 |.//
+|MlKem768P256 |ML-KEM-768 + P-256 |MLKEM768-P256
+|MlKem1024P384 |ML-KEM-1024 + P-384 |MLKEM1024-P384
+|MlKem1024P521 |ML-KEM-1024 + P-521 |MLKEM1024-P521 (Confium extension)
+|===
+
+The three draft instances are verified against the draft's official test vectors.
+
+== Security considerations
+
+* The combiner output is safe if either component is secure.
+* The X-Wing instance is byte-identical to the X-Wing construction.
+
+== References
+
+* draft-irtf-cfrg-hybrid-kems; draft-irtf-cfrg-concrete-hybrid-kems.
+* Confium source: `crates/confium-hybrid-kem`

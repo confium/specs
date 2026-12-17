@@ -1,0 +1,50 @@
+= Threshold SLH-DSA (FIPS 205)
+:product: threshold
+:audience: security-engineer, cryptographer
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft — research prototype.** Reference implementation: `crates/confium-tc-slh-dsa`. No production claim.
+
+== Motivation
+
+SLH-DSA (FIPS 205) is the stateless hash-based signature standard. Threshold SLH-DSA gives a quorum control over signing (and a threshold-PRF route that never reconstructs the signing seed) while every output is a standard FIPS 205 signature.
+
+== Scope
+
+* All twelve FIPS 205 parameter sets (SHAKE and SHA2 families, 128/192/256 levels, `s` and `f` variants)
+* Dealer sharing of the signing seed; T-of-N controlled signing
+* Threshold-PRF signing (PRAWNS/Aker-style Boolean-MPC PRF)
+* Registered scheme names: `Threshold-SLH-DSA-<FAMILY>-<level><variant>` and its `-DEALER` counterpart
+
+== Out of scope
+
+* A distributed FIPS 205 signing construction (the hash chain is inherently serial); see the crate README for the exact trust boundary
+* Other hash-based schemes — see link:77-threshold-mayo.adoc[]
+
+== Specification
+
+=== Registered schemes
+
+Every parameter set has a signing scheme `Threshold-SLH-DSA-<FAMILY>-<level><variant>` (Signature) and a dealer scheme `<...>-DEALER` (Dkg), for example `Threshold-SLH-DSA-SHAKE-128s` and `Threshold-SLH-DSA-SHA2-256f`.
+
+=== Controlled signing
+
+The dealer Shamir-splits the signing seed. Any T verified shares reconstruct the seed in memory, the standard `slh-dsa` signing runs, the signature is self-verified, and the seed is zeroized. Output sizes match FIPS 205 (e.g. 7856 B for 128s, 49856 B for 256f).
+
+=== Threshold-PRF signing
+
+A Boolean-MPC threshold-PRF construction (PRAWNS/Aker-style) evaluates the SLH-DSA message PRF over secret-shared seed material so a combiner never holds the whole seed. All twelve FIPS 205 parameter sets are covered, including the official ACVP vectors.
+
+== Security considerations
+
+* Research prototype — not audited; no production claim.
+* Controlled signing keeps custody distributed and availability quorum-gated, but reconstructs the seed in the combiner.
+* Janus-prime collision risk requires a counter; see the crate README.
+
+== References
+
+* NIST, *FIPS 205: Stateless Hash-Based Digital Signature Standard* (2024).
+* Confium source: `crates/confium-tc-slh-dsa`
