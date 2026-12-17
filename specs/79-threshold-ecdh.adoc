@@ -1,0 +1,55 @@
+= Threshold ECDH
+:product: threshold
+:audience: security-engineer, cryptographer
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft.** Reference implementation: `crates/confium-tc-ecdh`.
+
+== Motivation
+
+Threshold ECDH is the threshold form of static Diffie-Hellman key agreement: any T of N holders agree with a peer while every one of them derives the same shared secret as the plain single-holder ECDH. It supplies the traditional-component building block for the RNP 0.19 hybrid KEMs (X25519 + ML-KEM-768, X448 + ML-KEM-1024).
+
+== Scope
+
+* X25519, X448, P-256, P-384 and brainpoolP512r1
+* Dealer sharing of an existing static private scalar; two-round agreement
+* Outputs byte-identical to one-shot X25519/X448/P-256/P-384 ECDH
+
+== Out of scope
+
+* Threshold KEM decapsulation — see link:75-threshold-ml-kem.adoc[]
+* Hybrid KEM composition — see link:53-hybrid-kem.adoc[]
+
+== Specification
+
+=== Registered schemes
+
+|===
+|Name |Kind |Produces
+|`Threshold-ECDH-X25519` |Kem |32-byte shared secret
+|`Threshold-ECDH-X448` |Kem |56-byte shared secret
+|`Threshold-ECDH-P256` |Kem |32-byte shared secret
+|`Threshold-ECDH-P384` |Kem |48-byte shared secret
+|`Threshold-ECDH-BP512` |Kem |64-byte shared secret
+|===
+
+Each has a `-DEALER` Dkg counterpart producing per-party shares plus the public key.
+
+=== Combiner model
+
+* **P-256 / P-384 / brainpoolP512r1 (in-group combining, T-of-N computation):** each party publishes only the partial point `X_i = [x_i]*Y`; the combiner Lagrange-combines the partials in the group and outputs the x-coordinate. Shares verify against Feldman commitments `C_j = [a_j]*G`.
+* **X25519 / X448 (scalar combining, T-of-N control):** the combiner Lagrange-combines the scalars, runs one unclamped ladder, and reproduces the one-shot output exactly. Coefficients are committed with hash-based binding digests.
+
+== Security considerations
+
+* Dealer-trusted setup; run the dealer ceremony air-gapped.
+* P-curve combining never reconstructs the private key; Montgomery combining reconstructs the scalar in memory.
+* Peer points are validated for length, curve membership and low-order rejection.
+
+== References
+
+* RFC 7748 (X25519, X448), NIST SP 800-186 (P-256, P-384), RFC 5639 (brainpoolP512r1).
+* Confium source: `crates/confium-tc-ecdh`

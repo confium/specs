@@ -1,0 +1,62 @@
+= FROST over Ed448
+:product: threshold
+:audience: security-engineer, devsecops
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft.** Reference implementation: `crates/confium-tc-frost-ed448`.
+
+== Motivation
+
+FROST (Komlo & Goldberg 2020; draft-irtf-cfrg-frost) is a threshold Schnorr signature protocol. The Ed448 instantiation covers the Ed448 component of the RFC 9980 `ML-DSA-87+Ed448` composite threshold key (the ML-DSA-87 half is link:74-threshold-ml-dsa.adoc[]).
+
+== Scope
+
+* T-of-N threshold EdDSA over Ed448 (RFC 8032)
+* DKG: 2-round distributed key generation via Pedersen / Feldman VSS (`FROST-ed448-dkg`)
+* Signing: 3-round FROST signing producing a standard RFC 8032 Ed448 signature (114-byte `R || s`)
+* Dealer mode for existing keys — Shamir degree T-1 + Feldman VSS commitments
+* Registered scheme names: `FROST-ed448`, `FROST-ed448-dkg`
+
+== Out of scope
+
+* Other curves — see link:72-frost-ed25519.adoc[] and link:51-frost-p256.adoc[]
+* Composite signing — see link:82-composite-signatures.adoc[]
+
+== Specification
+
+=== DKG (2 rounds)
+
+. Each party generates a degree-`T-1` VSS polynomial, broadcasts its Feldman commitment list, and directs per-peer share fragments.
+. Each party verifies the fragments, aggregates them, and sums the commitment-list constant terms to get the aggregate public key.
+
+The session result is a length-prefixed blob `pubkey || share`, accepted directly as `SessionParams::local_share`.
+
+=== Signing (3 rounds)
+
+. Each party broadcasts nonce commitments `(D_i, E_i)`.
+. Each party receives all commitments, derives the binding factors and the group commitment `R`, computes the RFC 8032 challenge `c = SHAKE256(dom4 || R || A || M, 114) mod L`, and computes `z_i = d_i + rho_i*e_i + lambda_i*s_i*c`, then broadcasts it.
+. Each party aggregates `z = sum(z_i)`, verifies `z*B == R + c*A`, and emits `(R, z)`.
+
+=== Dealer mode
+
+When the key already exists, `dealer` splits the existing secret scalar with Shamir (degree `T-1`) under a Feldman commitment list so any `T` of `N` shares sign with a signature that verifies against the original public key. Output blobs are DKG-format and feed a signing session directly.
+
+=== Verification
+
+The aggregate is a standard RFC 8032 Ed448 signature, verified by any conformant Ed448 verifier (`verify`).
+
+== Security considerations
+
+* Nonces MUST NEVER be reused.
+* The binding factor MUST be bound to all commitments and the message.
+* No DKG complaint round: byzantine VSS senders are silently excluded.
+* Nonce generation uses fresh randomness (not the deterministic H3 derivation).
+* Per-party share-response verification is partial; the aggregate signature is always verified.
+
+== References
+
+* Komlo, C., & Goldberg, I. (2020). *FROST: Flexible Round-Optimized Schnorr Threshold Signatures*. Cryptology ePrint Archive, 2020/852.
+* Confium source: `crates/confium-tc-frost-ed448`

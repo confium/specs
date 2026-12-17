@@ -1,0 +1,46 @@
+= Shoup threshold RSA
+:product: threshold
+:audience: security-engineer, devsecops
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft.** Reference implementation: `crates/confium-tc-rsa`.
+
+== Motivation
+
+Threshold RSA lets an existing RSA key sign in a T-of-N quorum without changing the public key or key ID — a drop-in for HSM-backed RSA signing.
+
+== Scope
+
+* Shoup threshold RSA over existing RSA-2048, RSA-3072 and RSA-4096 keys
+* Dealer sharing of the private exponent `d`
+* One-round partial signatures; combination with Lagrange coefficients cleared by `Delta = n!` and Shoup's Bezout correction
+* Standard RSA signatures accepted by stock verifiers
+
+== Out of scope
+
+* RSA key generation (a key must exist)
+* Other signature schemes — see link:70-cmp20.adoc[]
+
+== Specification
+
+=== Registered schemes
+
+`Shoup-RSA2048`, `Shoup-RSA3072`, `Shoup-RSA4096` (Signature) and the matching `*-Dealer` (Dkg) ceremonies.
+
+=== Signing
+
+Parties publish one round of partial signatures. The coordinator combines them with Lagrange coefficients cleared by `Delta = n!` and Shoup's Bezout correction to form a standard RSA signature. The public key and key ID never change.
+
+== Security considerations
+
+* The dealer holds `(N, e, d)` during setup; run the ceremony air-gapped and destroy the material afterwards (see `confium-ceremony`).
+* Partial-signature correctness is enforced by final verification; identifiable abort is by elimination.
+* A non-interactive proof layer is documented as future work.
+
+== References
+
+* Shoup, V. (2000). *Practical Threshold Signatures*. Eurocrypt 2000.
+* Confium source: `crates/confium-tc-rsa`

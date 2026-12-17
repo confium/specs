@@ -1,0 +1,39 @@
+= Threshold MAYO (NIST Round 3)
+:product: threshold
+:audience: security-engineer, cryptographer
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft — research prototype.** Reference implementation: `crates/confium-tc-mayo`. No production claim.
+
+== Motivation
+
+MAYO is an oil-and-vinegar multivariate signature scheme advanced to NIST's on-ramp Round 3. Threshold MAYO gives a T-of-N quorum control over signing while producing the byte-standard MAYO public keys and signatures of the NIST Round 3 submission.
+
+== Scope
+
+* MAYO-1, MAYO-2, MAYO-3 and MAYO-5 parameter sets
+* T-of-N Shamir sharing over GF(16), `1 <= T <= N <= 15`
+* Oblivious linear solve via preprocessed Beaver matrix triples
+* Standard verification with the MAYO verifier
+
+== Out of scope
+
+* Other NIST on-ramp candidates — verify-only support for FAEST, MAYO and SQIsign lives in `confium-verify-pqc`
+
+== Specification
+
+=== Protocol
+
+The secret is shared over GF(16). Signing evaluates the MAYO linear system with an oblivious linear solve built from preprocessed Beaver matrix triples (four-round message flow). The aggregate is assembled into the standard MAYO signature, verified by the MAYO verifier.
+
+== Security considerations
+
+* Research prototype — not audited; no production claim.
+* Cross-verified byte-for-byte against the official NIST Round 3 C reference implementation.
+
+== References
+
+* Confium source: `crates/confium-tc-mayo`

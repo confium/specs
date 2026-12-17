@@ -1,0 +1,74 @@
+= Threshold ML-DSA (FIPS 204)
+:product: threshold
+:audience: security-engineer, cryptographer
+:status: draft
+:revdate: 2026-12-17
+
+== Status
+
+**Draft — research crate.** Reference implementation: `crates/confium-tc-ml-dsa` (see its `SECURITY.md`). No production claim.
+
+== Motivation
+
+ML-DSA (FIPS 204) is a mandatory post-quantum signature standard; ML-DSA-87 is the mandatory parameter set for the RFC 9980 `ML-DSA-87+Ed448` composite release key. Threshold ML-DSA lets a quorum sign while every emitted signature is a standard FIPS 204 signature verifiable by unmodified verifiers.
+
+== Scope
+
+* ML-DSA-44, ML-DSA-65 and ML-DSA-87 from one parameterised implementation
+* Dealer sharing of an existing expanded key (s1, s2, t0) over Z_q with Feldman-style commitments
+* Five-round masked aggregation producing a standard FIPS 204 signature
+* TALUS one-round online signing from offline BCC-filtered presignatures
+* Dealer-less Module-LWE Feldman VSS DKG with identifiable abort
+
+== Out of scope
+
+* Other lattice schemes — see link:75-threshold-ml-kem.adoc[] (ML-KEM) and link:76-threshold-slh-dsa.adoc[] (SLH-DSA)
+* Composite signing — see link:82-composite-signatures.adoc[]
+
+== Specification
+
+=== Registered schemes
+
+|===
+|Name |Kind |Produces
+|`Threshold-ML-DSA-44` |Signature |standard ML-DSA-44 signature (2420 B)
+|`Threshold-ML-DSA-44-DEALER` |Dkg |per-party share + public key
+|`Threshold-ML-DSA-65` |Signature |standard ML-DSA-65 signature (3309 B)
+|`Threshold-ML-DSA-65-DEALER` |Dkg |per-party share + public key
+|`Threshold-ML-DSA-87` |Signature |standard ML-DSA-87 signature (4627 B)
+|`Threshold-ML-DSA-87-DEALER` |Dkg |per-party share + public key
+|===
+
+=== Dealer sharing
+
+An existing expanded key is split coefficient-wise: Shamir shares of s1, s2 and t0 over Z_q with per-party hash commitments. The standard public key `pk = rho || t1` is unchanged.
+
+=== Five-round masked aggregation
+
+Each party masks its response share; the combiner aggregates T shares into a standard `(c-tilde, z, h)` signature in the FIPS 204 Section 7.2 encoding. The signature is self-verified with the unmodified `ml_dsa` verifier before emission; rejection restarts with fresh masks.
+
+=== TALUS one-round online signing
+
+Offline, every party samples a mask polynomial `y_i` and keeps it only if it passes the BCC bound `||LowBits(A*y_i)||inf < gamma2 - beta` (arXiv:2603.22109). Each accepted `y_i` becomes a single-use, non-`Clone` presignature share. Online, one round computes `z_i = y_i + c*s1_i`; the challenge `c = H(mu || w1)` is public and the hint is derived from public values. The aggregate is a standard FIPS 204 signature.
+
+=== Dealer-less DKG
+
+Four-round Module-LWE Feldman VSS:
+
+. Commit: each party draws a 32-byte `rho_i` contribution and broadcasts its SHAKE256 commitment.
+. Reveal: parties reveal `rho_i`; equivocation is caught against Round 1.
+. Deal: the joint matrix seed is the SHAKE256 of all contributions; each party expands `A` from it, samples small `(s1_i, s2_i)`, builds degree-`(T-1)` Shamir polynomials, and broadcasts NTT-domain Feldman commitments plus per-recipient share digests.
+. Verify and finalize: every party checks each share against its digest and the Module-LWE Feldman equation `A*S1_i(j) + S2_i(j) = sum_m j^m*C_{i,m} (mod q)`; a mismatch yields an identifiable `DkgComplaint`.
+
+== Security considerations
+
+* Research grade — not audited; no production claim.
+* The aggregate mask is sampled from a finite share distribution (statistical-distance caveat documented in `SECURITY.md`).
+* Rejection/abort bits are public; the 256-attempt budget bounds restart work.
+* Presignature shares are single-use and non-cloneable.
+
+== References
+
+* NIST, *FIPS 204: Module-Lattice-Based Digital Signature Standard* (2024).
+* *TALUS* — one-round online threshold ML-DSA, arXiv:2603.22109.
+* Confium source: `crates/confium-tc-ml-dsa`
