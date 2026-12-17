@@ -6,13 +6,13 @@ Ribose Inc. <open.source@ribose.com>
 
 == Overview
 
-The `confium/` Rust workspace contains 67 crates organized by concern.
+The `confium/` Rust workspace contains 82 crates organized by concern; the `crates/` directory also holds the standalone `confium-python` binding.
 This document describes the layout and the rationale for each crate
 boundary.
 
 == Crate categories
 
-The workspace holds 67 crates. The lists below are kept in
+The workspace holds 82 crates, plus the standalone `confium-python` crate (83 crate directories). The lists below are kept in
 lockstep with the workspace — the contract CI fails if a crate exists
 in the workspace but not here, or vice versa. The Ruby binding lives in
 the sibling repository `confium-ruby`.
@@ -38,46 +38,57 @@ the sibling repository `confium-ruby`.
 |`confium-tc-keys` |Key lifecycle, HSM protection, production hardening for threshold keys
 |===
 
-=== Shared crypto primitives (3 crates)
+=== Shared crypto primitives (4 crates)
 
 |===
 |Crate |Purpose
+|`confium-bp512` |brainpoolP512r1 (RFC 5639) prime-order elliptic curve for Confium
 |`confium-crypto-vss` |Verifiable secret sharing, Paillier, Schnorr proofs, and NIZK primitives
 |`confium-crypto-zk` |Zero-knowledge proof systems: set membership, signature possession, accumulators
 |`confium-privacy` |Privacy-preserving crypto: MPC, PSI, PIR, differential privacy, ring signatures
 |===
 
-=== Threshold signing algorithms (7 crates)
+=== Threshold signing algorithms (13 crates)
 
 |===
 |Crate |Purpose
 |`confium-tc-frost-ed25519` |FROST threshold signature over Ed25519
+|`confium-tc-frost-ed448` |FROST threshold signature over Ed448
 |`confium-tc-frost-p256` |FROST threshold signature with real Shamir and ECDSA over P-256
 |`confium-tc-cmp20` |CMP20 threshold ECDSA over P-256
 |`confium-tc-gg18` |GG18 threshold ECDSA
 |`confium-tc-bls` |Threshold BLS signature for cross-organization aggregation
 |`confium-tc-frost-ml-dsa-65` |Threshold FROST over ML-DSA-65 (FIPS 204)
+|`confium-tc-frost-ml-dsa-87` |Threshold FROST over ML-DSA-87 (FIPS 204)
+|`confium-tc-ml-dsa` |Threshold ML-DSA (FIPS 204) — dealer sharing and T-of-N aggregation over ML-DSA-44/65/87
+|`confium-tc-rsa` |Shoup threshold RSA (2048/3072/4096) with dealer-based sharing
+|`confium-tc-slh-dsa` |Threshold SLH-DSA (FIPS 205) — research prototype
+|`confium-tc-mayo` |Threshold MAYO (NIST Round 3 multivariate signatures) — research prototype
 |`confium-ring` |Threshold ring signatures
 |===
 
-=== Threshold encryption (4 crates)
+=== Threshold encryption (6 crates)
 
 |===
 |Crate |Purpose
 |`confium-tc-elgamal-p256` |Threshold ElGamal encryption over P-256
 |`confium-tc-ecies-p256` |Threshold ECIES with ECDH and AES-256-GCM over P-256
+|`confium-tc-ecdh` |Threshold ECDH — T-of-N Diffie-Hellman key agreement
 |`confium-tc-ml-kem` |Threshold ML-KEM (FIPS 203)
 |`confium-tc-fhe-bfv` |Threshold BFV fully homomorphic encryption
+|`confium-hybrid-kem` |PQ/T hybrid KEM combiners per draft-irtf-cfrg-concrete-hybrid-kems
 |===
 
-=== PKI and certificates (4 crates)
+=== PKI and certificates (6 crates)
 
 |===
 |Crate |Purpose
 |`confium-pki` |X.509 cert, scoped delegation, CMS, and XMLDSig
 |`confium-pki-tc` |Threshold PKI integration: CT log, OCSP, ACME, attribute-based encryption
 |`confium-composite` |Composite multi-algorithm signature aggregation for PQ migration
+|`confium-composite-threshold` |RFC 9980 composite threshold signatures (ML-DSA-87 + Ed448)
 |`confium-attributes` |Attribute-based threshold party selection with predicate DSL
+|`confium-cbom` |CycloneDX 1.6 CBOM scanner: cryptographic algorithm inventory for Rust source trees
 |===
 
 === Transparency and archival (3 crates)
@@ -121,21 +132,23 @@ the sibling repository `confium-ruby`.
 |`confium-jce-provider` |Java Cryptography Extension provider
 |===
 
-=== Deployment and patterns (2 crates)
+=== Deployment and patterns (3 crates)
 
 |===
 |Crate |Purpose
 |`confium-deployment` |Deployment manifest schema and actor identity management
 |`confium-patterns` |Threshold crypto deployment patterns: key escrow and revocation service
+|`confium-ceremony` |Auditable dealer ceremony transcripts, destruction attestations, and committee rotation
 |===
 
-=== Product surfaces (4 crates)
+=== Product surfaces (5 crates)
 
 |===
 |Crate |Purpose
 |`confium-threshold` |Confium Threshold product facade
 |`confium-keyless` |Confium Keyless product facade
 |`confium-verify` |Confium Verify product facade
+|`confium-verify-pqc` |Verify-only support for NIST on-ramp Round 3 PQC signature candidates
 |`confium-signatif` |SIGNATIF framework implementation layer
 |===
 
@@ -174,13 +187,15 @@ the sibling repository `confium-ruby`.
 |`confium-wasm` |Browser/Node.js verifier package
 |===
 
-=== Tools and testing (7 crates)
+=== Tools and testing (9 crates)
 
 |===
 |Crate |Purpose
 |`confium-publish` |Author tool for publishing Confium plugins to the registry
 |`confium-registry` |Client for the Confium static-site plugin catalog
 |`confium-test-harness` |NIST MPTS evaluation harness
+|`confium-acvp` |ACVP conformance vectors for Confium's PQC implementations
+|`confium-conformance` |Cross-language conformance corpus for Confium bindings
 |`confium-examples` |Runnable example binaries demonstrating Confium threshold cryptography
 |`confium-benchmarks` |criterion benches for the confium hot paths
 |`confium-fuzz` |Fuzzing targets for confium security-critical surfaces
@@ -192,7 +207,7 @@ the sibling repository `confium-ruby`.
 [source,toml]
 ----
 [workspace.package]
-version = "0.7.0"
+version = "0.10.13"
 edition = "2024"
 rust-version = "1.85"
 authors = ["Ribose Open <open.source@ribose.com>"]
@@ -203,13 +218,13 @@ categories = ["authentication", "cryptography"]
 
 [workspace.dependencies]
 # Internal crates
-confium-pki = { path = "crates/confium-pki", version = "0.7.0" }
+confium-pki = { path = "crates/confium-pki", version = "0.10.13" }
 # ... etc
 
 # Shared external deps
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.10"
-p256 = { version = "0.13", features = ["ecdsa", "arithmetic"] }
+p256 = { version = "0.14", features = ["ecdsa", "pem", "arithmetic"] }
 # ... etc
 ----
 
